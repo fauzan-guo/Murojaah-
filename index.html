@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Pelacak Murojaah Tahfidz Mingguan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar hiding for horizontal day tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom subtle pattern for header */
+    .islamic-pattern {
+      background-color: #064e3b;
+      background-image: radial-gradient(rgba(16, 185, 129, 0.16) 1px, transparent 1px),
+                        radial-gradient(rgba(251, 191, 36, 0.1) 1px, #064e3b 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    /* Smooth checkbox animation */
+    .task-checkbox:checked + div .check-circle {
+      background-color: #059669;
+      border-color: #059669;
+      transform: scale(1.05);
+    }
+    .task-checkbox:checked + div .check-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .task-checkbox:checked + div .task-title {
+      color: #64748b;
+      text-decoration: line-through;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen pb-24 selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4 w-[90%] max-w-sm">
+    <div id="toast-inner" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700/80">
+      <span id="toast-icon" class="text-emerald-400 shrink-0"></span>
+      <span id="toast-msg" class="leading-snug">Notifikasi</span>
+    </div>
+  </div>
+
+  <!-- Header & Ringkasan Progres -->
+  <header class="islamic-pattern text-white pt-5 pb-6 px-4 rounded-b-3xl shadow-lg relative overflow-hidden">
+    <div class="max-w-2xl mx-auto">
+      <!-- Top Bar -->
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-800/80 border border-emerald-600/40 text-emerald-200 text-xs font-medium mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="current-date-label">Jadwal Mingguan • 2x Putaran</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">Murojaah Tahfidz</h1>
+          <p class="text-xs sm:text-sm text-emerald-100/85 mt-0.5">Juz 28–30, Al-Baqarah 1–83, Ar-Rahman & Ayat Pilihan</p>
+        </div>
+
+        <!-- Action Menu Button -->
+        <button id="btn-open-tools" type="button" aria-label="Pengaturan & Laporan" class="p-2.5 rounded-2xl bg-emerald-800/80 hover:bg-emerald-700 active:scale-95 transition border border-emerald-600/40 text-emerald-50 flex items-center gap-1.5 text-xs font-semibold shrink-0 shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="hidden sm:inline">Menu</span>
+        </button>
+      </div>
+
+      <!-- Progress Summary Cards -->
+      <div class="bg-emerald-900/75 backdrop-blur-sm border border-emerald-700/60 rounded-2xl p-3.5 shadow-inner">
+        <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+          <span class="text-emerald-100">Total Progres Pekan Ini</span>
+          <span id="weekly-percent-text" class="text-amber-300 font-bold text-sm">0% (0/30)</span>
+        </div>
+        <div class="w-full h-2.5 bg-emerald-950 rounded-full overflow-hidden mb-3">
+          <div id="weekly-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-300 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Mini Grid: Putaran 1, Putaran 2, Evaluasi -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-emerald-950/60 rounded-xl p-2 border border-emerald-800/50">
+            <div class="text-[11px] text-emerald-300/90 font-medium">Putaran 1</div>
+            <div class="text-xs font-bold text-white mt-0.5" id="p1-stat">0%</div>
+            <div class="w-full h-1 bg-emerald-900 rounded-full mt-1.5 overflow-hidden">
+              <div id="p1-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="bg-emerald-950/60 rounded-xl p-2 border border-emerald-800/50">
+            <div class="text-[11px] text-emerald-300/90 font-medium">Putaran 2</div>
+            <div class="text-xs font-bold text-white mt-0.5" id="p2-stat">0%</div>
+            <div class="w-full h-1 bg-emerald-900 rounded-full mt-1.5 overflow-hidden">
+              <div id="p2-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="bg-emerald-950/60 rounded-xl p-2 border border-emerald-800/50">
+            <div class="text-[11px] text-amber-300/90 font-medium">Evaluasi Ahad</div>
+            <div class="text-xs font-bold text-white mt-0.5" id="eval-stat">0%</div>
+            <div class="w-full h-1 bg-emerald-900 rounded-full mt-1.5 overflow-hidden">
+              <div id="eval-bar" class="h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Day Navigation Bar -->
+  <nav class="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <div class="max-w-2xl mx-auto px-3 py-2.5">
+      <div id="day-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+    
+    <!-- Quick Action Bar (Copy WA & Jump to Today) -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <button id="btn-jump-today" type="button" class="text-xs font-semibold text-emerald-700 bg-emerald-100/80 hover:bg-emerald-200/80 active:scale-95 transition px-3 py-2 rounded-xl flex items-center gap-1.5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="today-btn-label">Hari Ini</span>
+      </button>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <button id="btn-copy-wa-day" type="button" class="text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 active:scale-95 transition px-3 py-2 rounded-xl border border-slate-200 shadow-2xs flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>Salin WA Hari Ini</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Container for Day Cards -->
+    <div id="schedule-container" class="space-y-6">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Global Tambal Sulam Summary Card (Ringkasan Catatan Ayat Tersendat Sepekan) -->
+    <section class="bg-amber-50/90 border border-amber-200/90 rounded-2xl p-4 shadow-xs">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </span>
+          <div>
+            <h2 class="text-sm font-bold text-amber-950">Bank Catatan Tambal Sulam (Utama)</h2>
+            <p class="text-[11px] text-amber-800/80">Kumpulan ayat mutasyabihat / tersendat untuk evaluasi hari Minggu</p>
+          </div>
+        </div>
+      </div>
+      <textarea id="global-tambal-notes" rows="3" placeholder="Contoh: Al-Baqarah ayat 35 (tertukar dengan Al-A'raf), Juz 29 Al-Mursalat akhir..." class="w-full mt-1.5 rounded-xl bg-white/90 border border-amber-200 px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 transition"></textarea>
+    </section>
+
+  </main>
+
+  <!-- Modal Pengaturan, Laporan WA Mingguan, Backup/Restore & Reset -->
+  <div id="tools-modal" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div id="tools-backdrop" class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+    
+    <!-- Bottom Sheet / Centered Modal -->
+    <div class="relative z-10 flex items-end sm:items-center justify-center min-h-full p-0 sm:p-4">
+      <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+        <!-- Modal Header -->
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Laporan & Pengaturan Data</h3>
+            <p class="text-xs text-slate-500">Salin laporan WA, cadangkan JSON, atau reset pekan baru</p>
+          </div>
+          <button id="btn-close-tools" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-5 overflow-y-auto space-y-5">
+          
+          <!-- Section 1: WhatsApp Reports -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Laporan WhatsApp (1x Ketuk)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="modal-copy-today" type="button" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-xs transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>Salin Progres Hari Ini</span>
+              </button>
+              <button id="modal-copy-weekly" type="button" class="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] text-emerald-800 border border-emerald-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Salin Rekap 1 Pekan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section 2: Backup & Restore JSON -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Cadangkan & Pulihkan (Offline JSON)</h4>
+            <p class="text-xs text-slate-500">Simpan file cadangan agar progres dan catatan ayat tersendat aman saat pindah perangkat.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-export-json" type="button" class="py-2.5 px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Ekspor JSON</span>
+              </button>
+              <label for="input-import-json" class="cursor-pointer py-2.5 px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Impor JSON</span>
+              </label>
+              <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Section 3: Reset Mingguan (Custom Inline Confirmation - No confirm()) -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-500">Mulai Pekan Baru (Reset)</h4>
+            
+            <div id="reset-initial-box">
+              <button id="btn-show-reset-confirm" type="button" class="w-full py-3 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Reset Checklist Mingguan</span>
+              </button>
+            </div>
+
+            <!-- Inline Confirmation Box -->
+            <div id="reset-confirm-box" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-3.5 space-y-3">
+              <p class="text-xs text-rose-900 font-medium leading-relaxed">
+                Semua tanda centang (Senin–Minggu) akan dikosongkan untuk memulai pekan baru. Pilih perlakuan untuk <strong>Catatan Tambal Sulam</strong>:
+              </p>
+              <label class="flex items-center gap-2.5 text-xs text-rose-950 font-semibold cursor-pointer bg-white/80 p-2.5 rounded-xl border border-rose-200/80">
+                <input id="keep-notes-checkbox" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>Pertahankan catatan ayat tersendat (jangan hapus catatan)</span>
+              </label>
+              <div class="flex items-center gap-2">
+                <button id="btn-cancel-reset" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-white text-slate-700 border border-slate-200 font-semibold text-xs hover:bg-slate-50">
+                  Batal
+                </button>
+                <button id="btn-execute-reset" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-rose-600 text-white font-semibold text-xs hover:bg-rose-700 shadow-xs">
+                  Ya, Reset Sekarang
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden textarea for safe clipboard copy (execCommand fallback) -->
+  <textarea id="clipboard-helper" class="fixed -left-[9999px] top-0 opacity-0" aria-hidden="true"></textarea>
+
+  <script>
+    /**
+     * ============================================================================
+     * DATA JADWAL MUROJAAH TAHFIDZ MINGGUAN (2x PUTARAN + EVALUASI MINGGU)
+     * ============================================================================
+     */
+    const SCHEDULE_DATA = [
+      {
+        id: 'senin',
+        dayIndex: 1, // JS getDay(): 1 = Senin
+        name: 'Senin',
+        round: 'Putaran 1',
+        roundKey: 'p1',
+        loadBadge: '±24 Hal + Ar-Rahman',
+        tasks: [
+          {
+            id: 'senin-1',
+            session: "Ba'da Subuh",
+            title: 'Juz 30 (20 Halaman)',
+            detail: 'An-Naba s.d. An-Nas • Target 10 hal pertama di pagi hari, sisanya siang',
+            category: 'Juz'
+          },
+          {
+            id: 'senin-2',
+            session: "Ba'da Maghrib",
+            title: 'Juz 1 (Halaman 1–4)',
+            detail: 'Al-Fatihah s.d. Al-Baqarah ayat 24 (akhir: "...a\'iddat lil-kafirin")',
+            category: 'Juz 1'
+          },
+          {
+            id: 'senin-3',
+            session: "Ba'da Dzuhur / Ashar",
+            title: 'Ayat Kursi & Al-Baqarah 284–286',
+            detail: 'Al-Baqarah ayat 255 & 3 ayat penutup Surat Al-Baqarah',
+            category: 'Pilihan'
+          },
+          {
+            id: 'senin-4',
+            session: "Ba'da Isya",
+            title: 'Surat Ar-Rahman (Full Ayat 1–78)',
+            detail: 'Wajib harian • 3 halaman penuh sebelum istirahat malam',
+            category: 'Harian'
+          }
+        ]
+      },
+      {
+        id: 'selasa',
+        dayIndex: 2, // Selasa
+        name: 'Selasa',
+        round: 'Putaran 1',
+        roundKey: 'p1',
+        loadBadge: '±24 Hal + Ar-Rahman',
+        tasks: [
+          {
+            id: 'selasa-1',
+            session: "Ba'da Subuh",
+            title: 'Juz 29 (20 Halaman)',
+            detail: 'Al-Mulk s.d. Al-Mursalat • Bagi 10 hal Subuh & 10 hal Dzuhur/Ashar',
+            category: 'Juz'
+          },
+          {
+            id: 'selasa-2',
+            session: "Ba'da Maghrib",
+            title: 'Juz 1 (Halaman 5–8)',
+            detail: 'Al-Baqarah ayat 25 ("Wa basysyirilladzina amanu...") s.d. ayat 57 ("...wa lakin kanu anfusahum yazhlimun")',
+            category: 'Juz 1'
+          },
+          {
+            id: 'selasa-3',
+            session: "Ba'da Dzuhur / Ashar",
+            title: 'Surat Al-Kahfi (Ayat 1–10)',
+            detail: '10 ayat pertama Surat Al-Kahfi',
+            category: 'Pilihan'
+          },
+          {
+            id: 'selasa-4',
+            session: "Ba'da Isya",
+            title: 'Surat Ar-Rahman (Full Ayat 1–78)',
+            detail: 'Wajib harian • 3 halaman penuh',
+            category: 'Harian'
+          }
+        ]
+      },
+      {
+        id: 'rabu',
+        dayIndex: 3, // Rabu
+        name: 'Rabu',
+        round: 'Putaran 1',
+        roundKey: 'p1',
+        loadBadge: '±24 Hal + Ar-Rahman',
+        tasks: [
+          {
+            id: 'rabu-1',
+            session: "Ba'da Subuh",
+            title: 'Juz 28 (20 Halaman)',
+            detail: 'Al-Mujadilah s.d. At-Tahrim • Tuntaskan Putaran 1 Juz 28–30',
+            category: 'Juz'
+          },
+          {
+            id: 'rabu-2',
+            session: "Ba'da Maghrib",
+            title: 'Juz 1 (Halaman 9–12)',
+            detail: 'Al-Baqarah ayat 58 ("Wa idz qulnadkhulu hadzihil-qaryata...") s.d. ayat 83 ("...wa antum mu\'ridhun")',
+            category: 'Juz 1'
+          },
+          {
+            id: 'rabu-3',
+            session: "Ba'da Dzuhur / Ashar",
+            title: 'Surat Al-Hadid (Ayat 1–11)',
+            detail: '11 ayat pertama Surat Al-Hadid',
+            category: 'Pilihan'
+          },
+          {
+            id: 'rabu-4',
+            session: "Ba'da Isya",
+            title: 'Surat Ar-Rahman (Full Ayat 1–78)',
+            detail: 'Wajib harian • 3 halaman penuh',
+            category: 'Harian'
+          }
+        ]
+      },
+      {
+        id: 'kamis',
+        dayIndex: 4, // Kamis
+        name: 'Kamis',
+        round: 'Putaran 2',
+        roundKey: 'p2',
+        loadBadge: '±24 Hal + Ar-Rahman',
+        tasks: [
+          {
+            id: 'kamis-1',
+            session: "Ba'da Subuh",
+            title: 'Juz 30 (20 Halaman)',
+            detail: 'An-Naba s.d. An-Nas • Mengulang Putaran 2 untuk pemantapan mutqin',
+            category: 'Juz'
+          },
+          {
+            id: 'kamis-2',
+            session: "Ba'da Maghrib",
+            title: 'Juz 1 (Halaman 1–4)',
+            detail: 'Al-Fatihah s.d. Al-Baqarah ayat 24 ("...a\'iddat lil-kafirin")',
+            category: 'Juz 1'
+          },
+          {
+            id: 'kamis-3',
+            session: "Ba'da Dzuhur / Ashar",
+            title: 'Ayat Kursi & Al-Baqarah 284–286',
+            detail: 'Al-Baqarah ayat 255 & 3 ayat penutup Surat Al-Baqarah',
+            category: 'Pilihan'
+          },
+          {
+            id: 'kamis-4',
+            session: "Ba'da Isya",
+            title: 'Surat Ar-Rahman (Full Ayat 1–78)',
+            detail: 'Wajib harian • 3 halaman penuh',
+            category: 'Harian'
+          }
+        ]
+      },
+      {
+        id: 'jumat',
+        dayIndex: 5, // Jumat
+        name: 'Jumat',
+        round: 'Putaran 2',
+        roundKey: 'p2',
+        loadBadge: '±24 Hal + Ar-Rahman',
+        tasks: [
+          {
+            id: 'jumat-1',
+            session: "Ba'da Subuh",
+            title: 'Juz 29 (20 Halaman)',
+            detail: 'Al-Mulk s.d. Al-Mursalat • Putaran ke-2 pekan ini',
+            category: 'Juz'
+          },
+          {
+            id: 'jumat-2',
+            session: "Ba'da Maghrib",
+            title: 'Juz 1 (Halaman 5–8)',
+            detail: 'Al-Baqarah ayat 25 ("Wa basysyirilladzina amanu...") s.d. ayat 57 ("...wa lakin kanu anfusahum yazhlimun")',
+            category: 'Juz 1'
+          },
+          {
+            id: 'jumat-3',
+            session: "Sunnah Jumat",
+            title: 'Surat Al-Kahfi (Ayat 1–10)',
+            detail: 'Keutamaan hari Jumat • 10 ayat pertama Surat Al-Kahfi',
+            category: 'Pilihan'
+          },
+          {
+            id: 'jumat-4',
+            session: "Ba'da Isya",
+            title: 'Surat Ar-Rahman (Full Ayat 1–78)',
+            detail: 'Wajib harian • 3 halaman penuh',
+            category: 'Harian'
+          }
+        ]
+      },
+      {
+        id: 'sabtu',
+        dayIndex: 6, // Sabtu
+        name: 'Sabtu',
+        round: 'Putaran 2',
+        roundKey: 'p2',
+        loadBadge: '±24 Hal + Ar-Rahman',
+        tasks: [
+          {
+            id: 'sabtu-1',
+            session: "Ba'da Subuh",
+            title: 'Juz 28 (20 Halaman)',
+            detail: 'Al-Mujadilah s.d. At-Tahrim • Penutup Putaran 2 (2x khatam hafalan)',
+            category: 'Juz'
+          },
+          {
+            id: 'sabtu-2',
+            session: "Ba'da Maghrib",
+            title: 'Juz 1 (Halaman 9–12)',
+            detail: 'Al-Baqarah ayat 58 ("Wa idz qulnadkhulu hadzihil-qaryata...") s.d. ayat 83 ("...wa antum mu\'ridhun")',
+            category: 'Juz 1'
+          },
+          {
+            id: 'sabtu-3',
+            session: "Ba'da Dzuhur / Ashar",
+            title: 'Surat Al-Hadid (Ayat 1–11)',
+            detail: '11 ayat pertama Surat Al-Hadid',
+            category: 'Pilihan'
+          },
+          {
+            id: 'sabtu-4',
+            session: "Ba'da Isya",
+            title: 'Surat Ar-Rahman (Full Ayat 1–78)',
+            detail: 'Wajib harian • 3 halaman penuh',
+            category: 'Harian'
+          }
+        ]
+      },
+      {
+        id: 'minggu',
+        dayIndex: 0, // Minggu (Ahad)
+        name: 'Minggu',
+        round: 'Evaluasi & Penguatan',
+        roundKey: 'eval',
+        loadBadge: 'Tambal Sulam + Pilihan',
+        tasks: [
+          {
+            id: 'minggu-1',
+            session: "Ba'da Subuh",
+            title: 'Murojaah Bebas / Tambal Sulam',
+            detail: 'Fokus melancarkan ayat-ayat yang masih tersendat / mutasyabihat di Putaran 1 & 2 (cek catatan di bawah)',
+            category: 'Evaluasi'
+          },
+          {
+            id: 'minggu-2',
+            session: "Ba'da Dzuhur",
+            title: 'Ayat Kursi & Al-Baqarah 284–286',
+            detail: 'Penguatan gabungan seluruh ayat pilihan pekan ini',
+            category: 'Pilihan'
+          },
+          {
+            id: 'minggu-3',
+            session: "Ba'da Ashar",
+            title: 'Surat Al-Kahfi (1–10) & Al-Hadid (1–11)',
+            detail: 'Murajaah sambung 2 surat pilihan sekaligus',
+            category: 'Pilihan'
+          },
+          {
+            id: 'minggu-4',
+            session: "Ba'da Isya",
+            title: 'Surat Ar-Rahman (Full Ayat 1–78)',
+            detail: 'Wajib harian • 3 halaman penuh',
+            category: 'Harian'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * STATE & PENYIMPANAN LOKAL (localStorage)
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'tahfidz_murojaah_tracker_v1';
+
+    let appState = {
+      checked: {},       // { taskId: boolean }
+      dayNotes: {},      // { dayId: string }
+      globalNotes: '',   // string
+      activeTab: 'today' // 'all' | 'senin' | 'selasa' | ...
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.checked = parsed.checked || {};
+          appState.dayNotes = parsed.dayNotes || {};
+          appState.globalNotes = parsed.globalNotes || '';
+        }
+      } catch (err) {
+        console.error('Gagal memuat data dari localStorage:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checked: appState.checked,
+          dayNotes: appState.dayNotes,
+          globalNotes: appState.globalNotes,
+          updatedAt: new Date().toISOString()
+        }));
+      } catch (err) {
+        console.error('Gagal menyimpan data ke localStorage:', err);
+        showToast('Gagal menyimpan ke penyimpanan lokal browser.', 'error');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * DETEKSI HARI INI & TANGGAL
+     * ============================================================================
+     */
+    function getTodayDayObj() {
+      const todayIdx = new Date().getDay(); // 0 = Minggu, 1 = Senin, ..., 6 = Sabtu
+      return SCHEDULE_DATA.find(d => d.dayIndex === todayIdx) || SCHEDULE_DATA[0];
+    }
+
+    function formatIndonesianDate() {
+      try {
+        const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        return new Date().toLocaleDateString('id-ID', options);
+      } catch (e) {
+        return 'Jadwal Mingguan • 2x Putaran';
+      }
+    }
+
+    /**
+     * ============================================================================
+     * UI TOAST NOTIFICATION (NON-BLOCKING)
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const iconEl = document.getElementById('toast-icon');
+      const msgEl = document.getElementById('toast-msg');
+
+      msgEl.textContent = message;
+      if (type === 'error') {
+        iconEl.innerHTML = `<svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+      } else {
+        iconEl.innerHTML = `<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+      }
+
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2800);
+    }
+
+    /**
+     * ============================================================================
+     * RENDER NAVIGASI TAB HARI
+     * ============================================================================
+     */
+    function renderTabs() {
+      const container = document.getElementById('day-tabs');
+      const todayObj = getTodayDayObj();
+      container.innerHTML = '';
+
+      // Tab "Semua Hari"
+      const isAllActive = appState.activeTab === 'all';
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+        isAllActive
+          ? 'bg-emerald-700 text-white shadow-xs'
+          : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80'
+      }`;
+      allBtn.innerHTML = `<span>Semua (7)</span>`;
+      allBtn.addEventListener('click', () => {
+        appState.activeTab = 'all';
+        renderTabs();
+        renderSchedule();
+      });
+      container.appendChild(allBtn);
+
+      // Tab Senin - Minggu
+      SCHEDULE_DATA.forEach(day => {
+        const isSelected = appState.activeTab === day.id;
+        const isToday = day.id === todayObj.id;
+        const completedCount = day.tasks.filter(t => appState.checked[t.id]).length;
+        const isDoneAll = completedCount === day.tasks.length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.dayId = day.id;
+
+        let baseStyle = 'shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 relative ';
+        if (isSelected) {
+          baseStyle += 'bg-emerald-700 text-white shadow-xs';
+        } else if (isDoneAll) {
+          baseStyle += 'bg-emerald-50 text-emerald-800 border border-emerald-200';
+        } else {
+          baseStyle += 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80';
+        }
+
+        btn.className = baseStyle;
+        btn.innerHTML = `
+          <span>${day.name}</span>
+          ${isToday ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-amber-300' : 'bg-emerald-500'}" title="Hari Ini"></span>` : ''}
+          ${isDoneAll ? `<svg class="w-3.5 h-3.5 ${isSelected ? 'text-amber-300' : 'text-emerald-600'}" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+        `;
+
+        btn.addEventListener('click', () => {
+          appState.activeTab = day.id;
+          renderTabs();
+          renderSchedule();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * RENDER KARTU JADWAL & CHECKLIST
+     * ============================================================================
+     */
+    function getCategoryBadgeClass(cat) {
+      switch (cat) {
+        case 'Juz':
+          return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        case 'Juz 1':
+          return 'bg-teal-100 text-teal-800 border-teal-200';
+        case 'Harian':
+          return 'bg-amber-100 text-amber-800 border-amber-200';
+        case 'Evaluasi':
+          return 'bg-purple-100 text-purple-800 border-purple-200';
+        default:
+          return 'bg-sky-100 text-sky-800 border-sky-200';
+      }
+    }
+
+    function renderSchedule() {
+      const container = document.getElementById('schedule-container');
+      const todayObj = getTodayDayObj();
+      container.innerHTML = '';
+
+      const daysToRender = appState.activeTab === 'all'
+        ? SCHEDULE_DATA
+        : SCHEDULE_DATA.filter(d => d.id === appState.activeTab);
+
+      daysToRender.forEach(day => {
+        const isToday = day.id === todayObj.id;
+        const doneCount = day.tasks.filter(t => appState.checked[t.id]).length;
+        const totalCount = day.tasks.length;
+        const dayPercent = Math.round((doneCount / totalCount) * 100);
+        const isComplete = doneCount === totalCount;
+
+        const card = document.createElement('section');
+        card.className = `bg-white rounded-3xl border transition-all duration-300 shadow-xs overflow-hidden ${
+          isToday ? 'border-emerald-400/80 ring-2 ring-emerald-500/15' : 'border-slate-200/90'
+        }`;
+
+        // Card Header
+        const roundBadgeStyle = day.roundKey === 'p1'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : day.roundKey === 'p2'
+            ? 'bg-teal-50 text-teal-700 border-teal-200'
+            : 'bg-amber-50 text-amber-800 border-amber-200';
+
+        let tasksHtml = '';
+        day.tasks.forEach(task => {
+          const isChecked = !!appState.checked[task.id];
+          const badgeStyle = getCategoryBadgeClass(task.category);
+
+          tasksHtml += `
+            <label for="chk-${task.id}" class="block cursor-pointer select-none group">
+              <input id="chk-${task.id}" type="checkbox" data-task-id="${task.id}" class="task-checkbox sr-only" ${isChecked ? 'checked' : ''} />
+              <div class="p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 flex items-start gap-3.5 ${
+                isChecked
+                  ? 'bg-slate-50/90 border-slate-200/70'
+                  : 'bg-white hover:bg-emerald-50/30 border-slate-200 group-active:scale-[0.99]'
+              }">
+                <!-- Custom Large Touch Checkbox -->
+                <div class="check-circle w-6 h-6 mt-0.5 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all duration-200 ${
+                  isChecked ? 'bg-emerald-600 border-emerald-600' : 'border-slate-300 bg-white group-hover:border-emerald-500'
+                }">
+                  <svg class="check-icon w-4 h-4 text-white transition-all duration-200 ${isChecked ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+
+                <!-- Content -->
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                      <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                      ${task.session}
+                    </span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border ${badgeStyle}">
+                      ${task.category}
+                    </span>
+                  </div>
+                  <h3 class="task-title text-sm sm:text-base font-bold text-slate-900 leading-snug transition-colors">
+                    ${task.title}
+                  </h3>
+                  <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    ${task.detail}
+                  </p>
+                </div>
+              </div>
+            </label>
+          `;
+        });
+
+        const dayNoteVal = appState.dayNotes[day.id] || '';
+
+        card.innerHTML = `
+          <!-- Header Kartu Hari -->
+          <div class="px-4 sm:px-5 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-lg font-extrabold text-slate-900">${day.name}</h2>
+                ${isToday ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold tracking-wide">HARI INI</span>` : ''}
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-bold ${roundBadgeStyle}">${day.round}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-xs font-extrabold ${isComplete ? 'text-emerald-600' : 'text-slate-600'}">${doneCount}/${totalCount} Selesai</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 mt-2">
+              <span class="text-xs font-medium text-slate-500">Target: <strong class="text-slate-700">${day.loadBadge}</strong></span>
+              <span class="text-xs font-bold text-emerald-700">${dayPercent}%</span>
+            </div>
+
+            <!-- Day Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${dayPercent}%"></div>
+            </div>
+          </div>
+
+          <!-- Checklist Body -->
+          <div class="p-4 sm:p-5 space-y-2.5">
+            ${tasksHtml}
+
+            <!-- Catatan Ayat Tersendat Khusus Hari Ini -->
+            <div class="pt-2">
+              <label for="note-${day.id}" class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1.5">
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Catatan Ayat Tersendat (${day.name})
+                </span>
+                <span class="text-[10px] text-slate-400">Tersimpan otomatis</span>
+              </label>
+              <textarea id="note-${day.id}" data-day-note="${day.id}" rows="2" placeholder="Catat ayat yang lupa/mutasyabihat pada hari ${day.name}..." class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 transition">${escapeHtml(dayNoteVal)}</textarea>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      // Attach Event Listeners to Checkboxes & Day Notes
+      container.querySelectorAll('.task-checkbox').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          const id = e.target.dataset.taskId;
+          appState.checked[id] = e.target.checked;
+          saveState();
+          updateAllStats();
+          renderTabs();
+          renderSchedule();
+        });
+      });
+
+      container.querySelectorAll('textarea[data-day-note]').forEach(ta => {
+        ta.addEventListener('input', (e) => {
+          const dayId = e.target.dataset.dayNote;
+          appState.dayNotes[dayId] = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * ============================================================================
+     * HITUNG & PERBARUI PROGRESS BAR MINGGUAN & PUTARAN
+     * ============================================================================
+     */
+    function updateAllStats() {
+      let totalTasks = 0;
+      let totalDone = 0;
+
+      const roundCounts = {
+        p1: { total: 0, done: 0 },
+        p2: { total: 0, done: 0 },
+        eval: { total: 0, done: 0 }
+      };
+
+      SCHEDULE_DATA.forEach(day => {
+        day.tasks.forEach(t => {
+          totalTasks++;
+          roundCounts[day.roundKey].total++;
+          if (appState.checked[t.id]) {
+            totalDone++;
+            roundCounts[day.roundKey].done++;
+          }
+        });
+      });
+
+      const weeklyPct = totalTasks > 0 ? Math.round((totalDone / totalTasks) * 100) : 0;
+      document.getElementById('weekly-percent-text').textContent = `${weeklyPct}% (${totalDone}/${totalTasks})`;
+      document.getElementById('weekly-progress-bar').style.width = `${weeklyPct}%`;
+
+      const p1Pct = Math.round((roundCounts.p1.done / roundCounts.p1.total) * 100);
+      const p2Pct = Math.round((roundCounts.p2.done / roundCounts.p2.total) * 100);
+      const evalPct = Math.round((roundCounts.eval.done / roundCounts.eval.total) * 100);
+
+      document.getElementById('p1-stat').textContent = `${p1Pct}%`;
+      document.getElementById('p1-bar').style.width = `${p1Pct}%`;
+
+      document.getElementById('p2-stat').textContent = `${p2Pct}%`;
+      document.getElementById('p2-bar').style.width = `${p2Pct}%`;
+
+      document.getElementById('eval-stat').textContent = `${evalPct}%`;
+      document.getElementById('eval-bar').style.width = `${evalPct}%`;
+    }
+
+    /**
+     * ============================================================================
+     * SALIN LAPORAN WHATSAPP (ONE-TAP COPY DENGAN FALLBACK execCommand)
+     * ============================================================================
+     */
+    function copyTextToClipboard(text) {
+      const helper = document.getElementById('clipboard-helper');
+      helper.value = text;
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (err) {
+        success = false;
+      }
+      if (success) {
+        showToast('Laporan berhasil disalin! Siap ditempel ke WhatsApp.');
+      } else {
+        showToast('Gagal menyalin otomatis. Silakan coba lagi.', 'error');
+      }
+    }
+
+    function generateDailyWhatsAppReport() {
+      // Gunakan hari yang sedang dipilih di tab (jika tab "all", gunakan hari ini)
+      const targetDay = appState.activeTab === 'all'
+        ? getTodayDayObj()
+        : (SCHEDULE_DATA.find(d => d.id === appState.activeTab) || getTodayDayObj());
+
+      const doneCount = targetDay.tasks.filter(t => appState.checked[t.id]).length;
+      const totalCount = targetDay.tasks.length;
+      const pct = Math.round((doneCount / totalCount) * 100);
+
+      let lines = [];
+      lines.push(`*LAPORAN MUROJAAH TAHFIDZ*`);
+      lines.push(`Hari: *${targetDay.name}* (${targetDay.round})`);
+      lines.push(`Progres: *${doneCount}/${totalCount} (${pct}%)*`);
+      lines.push(`------------------------`);
+
+      targetDay.tasks.forEach(t => {
+        const mark = appState.checked[t.id] ? '✅' : '⬜';
+        lines.push(`${mark} ${t.title} _(${t.session})_`);
+      });
+
+      const dayNote = (appState.dayNotes[targetDay.id] || '').trim();
+      if (dayNote) {
+        lines.push(`------------------------`);
+        lines.push(`📝 *Catatan Ayat Tersendat:*`);
+        lines.push(dayNote);
+      }
+
+      return lines.join('\n');
+    }
+
+    function generateWeeklyWhatsAppReport() {
+      let totalTasks = 0;
+      let totalDone = 0;
+      let lines = [];
+
+      lines.push(`*REKAP MUROJAAH PEKANAN (2x PUTARAN)*`);
+      lines.push(`Tanggal: ${formatIndonesianDate()}`);
+      lines.push(`========================`);
+
+      SCHEDULE_DATA.forEach(day => {
+        const dDone = day.tasks.filter(t => appState.checked[t.id]).length;
+        const dTotal = day.tasks.length;
+        totalTasks += dTotal;
+        totalDone += dDone;
+        const statusIcon = dDone === dTotal ? '✅' : (dDone > 0 ? '🔄' : '⬜');
+        lines.push(`${statusIcon} *${day.name}* (${day.round}): ${dDone}/${dTotal} target`);
+      });
+
+      const weeklyPct = Math.round((totalDone / totalTasks) * 100);
+      lines.push(`========================`);
+      lines.push(`📊 *Total Pekan Ini:* ${totalDone}/${totalTasks} (${weeklyPct}%)`);
+
+      // Kumpulkan semua catatan yang ada
+      const allNotes = [];
+      if (appState.globalNotes && appState.globalNotes.trim()) {
+        allNotes.push(`• Utama: ${appState.globalNotes.trim()}`);
+      }
+      SCHEDULE_DATA.forEach(day => {
+        const n = (appState.dayNotes[day.id] || '').trim();
+        if (n) {
+          allNotes.push(`• ${day.name}: ${n}`);
+        }
+      });
+
+      if (allNotes.length > 0) {
+        lines.push(`\n📝 *Catatan Tambal Sulam:*`);
+        lines.push(allNotes.join('\n'));
+      }
+
+      return lines.join('\n');
+    }
+
+    /**
+     * ============================================================================
+     * BACKUP & RESTORE JSON + RESET MINGGUAN
+     * ============================================================================
+     */
+    function exportJsonBackup() {
+      try {
+        const payload = {
+          app: 'Pelacak Murojaah Tahfidz Mingguan',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: {
+            checked: appState.checked,
+            dayNotes: appState.dayNotes,
+            globalNotes: appState.globalNotes
+          }
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `backup-murojaah-tahfidz-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File cadangan JSON berhasil diunduh.');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengekspor file JSON.', 'error');
+      }
+    }
+
+    function importJsonBackup(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedData = parsed.data ? parsed.data : parsed;
+          if (typeof importedData.checked !== 'object') {
+            throw new Error('Format JSON tidak valid');
+          }
+          appState.checked = importedData.checked || {};
+          appState.dayNotes = importedData.dayNotes || {};
+          appState.globalNotes = importedData.globalNotes || '';
+
+          document.getElementById('global-tambal-notes').value = appState.globalNotes;
+          saveState();
+          updateAllStats();
+          renderTabs();
+          renderSchedule();
+          closeToolsModal();
+          showToast('Data cadangan JSON berhasil dipulihkan!');
+        } catch (err) {
+          console.error(err);
+          showToast('File JSON tidak valid atau rusak.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /**
+     * ============================================================================
+     * MODAL HELPERS & INITIALIZATION
+     * ============================================================================
+     */
+    const toolsModal = document.getElementById('tools-modal');
+    const resetInitialBox = document.getElementById('reset-initial-box');
+    const resetConfirmBox = document.getElementById('reset-confirm-box');
+
+    function openToolsModal() {
+      resetInitialBox.classList.remove('hidden');
+      resetConfirmBox.classList.add('hidden');
+      toolsModal.classList.remove('hidden');
+    }
+
+    function closeToolsModal() {
+      toolsModal.classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Set hari aktif otomatis berdasarkan hari perangkat saat ini
+      const todayObj = getTodayDayObj();
+      appState.activeTab = todayObj.id;
+
+      // Update label tanggal & tombol Hari Ini
+      document.getElementById('current-date-label').textContent = formatIndonesianDate();
+      document.getElementById('today-btn-label').textContent = `Hari Ini (${todayObj.name})`;
+
+      // Bind Global Tambal Sulam Notes
+      const globalNotesEl = document.getElementById('global-tambal-notes');
+      globalNotesEl.value = appState.globalNotes;
+      globalNotesEl.addEventListener('input', (e) => {
+        appState.globalNotes = e.target.value;
+        saveState();
+      });
+
+      // Render awal
+      updateAllStats();
+      renderTabs();
+      renderSchedule();
+
+      // Scroll active tab into view on mobile
+      setTimeout(() => {
+        const activeTabEl = document.querySelector(`#day-tabs button[data-day-id="${todayObj.id}"]`);
+        if (activeTabEl) {
+          activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      }, 100);
+
+      // Event Listeners: Quick Actions
+      document.getElementById('btn-jump-today').addEventListener('click', () => {
+        const t = getTodayDayObj();
+        appState.activeTab = t.id;
+        renderTabs();
+        renderSchedule();
+        const tabEl = document.querySelector(`#day-tabs button[data-day-id="${t.id}"]`);
+        if (tabEl) tabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      });
+
+      document.getElementById('btn-copy-wa-day').addEventListener('click', () => {
+        copyTextToClipboard(generateDailyWhatsAppReport());
+      });
+
+      // Event Listeners: Modal
+      document.getElementById('btn-open-tools').addEventListener('click', openToolsModal);
+      document.getElementById('btn-close-tools').addEventListener('click', closeToolsModal);
+      document.getElementById('tools-backdrop').addEventListener('click', closeToolsModal);
+
+      document.getElementById('modal-copy-today').addEventListener('click', () => {
+        copyTextToClipboard(generateDailyWhatsAppReport());
+        closeToolsModal();
+      });
+
+      document.getElementById('modal-copy-weekly').addEventListener('click', () => {
+        copyTextToClipboard(generateWeeklyWhatsAppReport());
+        closeToolsModal();
+      });
+
+      // Export & Import JSON
+      document.getElementById('btn-export-json').addEventListener('click', exportJsonBackup);
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        importJsonBackup(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Reset Confirmation Flow
+      document.getElementById('btn-show-reset-confirm').addEventListener('click', () => {
+        resetInitialBox.classList.add('hidden');
+        resetConfirmBox.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetConfirmBox.classList.add('hidden');
+        resetInitialBox.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-execute-reset').addEventListener('click', () => {
+        const keepNotes = document.getElementById('keep-notes-checkbox').checked;
+        appState.checked = {};
+        if (!keepNotes) {
+          appState.dayNotes = {};
+          appState.globalNotes = '';
+          globalNotesEl.value = '';
+        }
+        saveState();
+        updateAllStats();
+        renderTabs();
+        renderSchedule();
+        closeToolsModal();
+        showToast(keepNotes ? 'Checklist direset (catatan tetap tersimpan).' : 'Checklist & catatan berhasil direset.');
+      });
+    });
+  </script>
+</body>
+</html>

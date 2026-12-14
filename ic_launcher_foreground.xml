@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Open Mushaf / Book Motif -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,38 C38,35 47,36 54,41 C61,36 70,35 78,38 L78,70 C70,67 61,68 54,73 C47,68 38,67 30,70 Z" />
+    <path
+        android:fillColor="#064E3B"
+        android:pathData="M53,41 L55,41 L55,73 L53,73 Z" />
+    <!-- Gold Bookmark / Crescent Accent -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M54,26 L56.2,31.2 L61.8,31.7 L57.5,35.4 L58.8,40.9 L54,38 L49.2,40.9 L50.5,35.4 L46.2,31.7 L51.8,31.2 Z" />
+</vector>

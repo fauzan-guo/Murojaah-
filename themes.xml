@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MurojaahTahfidz" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/emerald_900</item>
+        <item name="colorPrimaryDark">@color/emerald_950</item>
+        <item name="colorAccent">@color/amber_400</item>
+        <item name="android:statusBarColor">@color/emerald_900</item>
+        <item name="android:navigationBarColor">@color/slate_50</item>
+        <item name="android:windowBackground">@color/slate_50</item>
+    </style>
+</resources>
